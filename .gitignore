@@ -1,0 +1,43 @@
+
+node_modules/
+.npm
+
+.env
+.env.local
+.env.production
+
+uploads/
+!uploads/.gitkeep
+
+
+*.log
+npm-debug.log*
+
+
+.DS_Store
+Thumbs.db
+
+dist/
+build/
+
+.vercel
+# Node.js
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Python
+bot/venv/
+bot/__pycache__/
+*.pyc
+
+# Database (PostgreSQL data)
+pgdata/
+*.sqlite3
+
+# OS files
+.DS_Store
+
+# Env files (но оставляем пример)
+.env
+!env.example
