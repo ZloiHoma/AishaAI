@@ -9,6 +9,32 @@ services:
       - "5432:5432"
     volumes:
       - ./pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d construction"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: construction-ai-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgres://user:pass@db:5432/construction
+      RUN_SCHEMA: "true"
+    volumes:
+      - ./backend/uploads:/app/uploads
 
   minio:
     image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
