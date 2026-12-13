@@ -40,14 +40,14 @@ export default function Landing() {
           min-height: 100vh;
           color: #fff;
           font-family: 'Manrope', sans-serif;
-          background: #090909 url('/build.jpg') center center / cover no-repeat;
+          background: #090909 url('${import.meta.env.BASE_URL}build.jpg') center center / cover no-repeat;
           overflow-x: hidden;
         }
 
         /* Фикс фона: он теперь только на первом экране */
         .hero-wrapper {
           position: relative;
-          background: #090909 url('/build.jpg') center center / cover no-repeat;
+          background: #090909 url('${import.meta.env.BASE_URL}build.jpg') center center / cover no-repeat;
           overflow: hidden;
         }
 
@@ -475,7 +475,7 @@ export default function Landing() {
           <div className="aisha-area">
             <div className="aisha-glow"></div>
             <img
-              src="/aisha.png"
+              src={`${import.meta.env.BASE_URL}aisha.png`}
               alt="Аиша — ИИ-помощник СтройAI"
               className="aisha-image"
             />

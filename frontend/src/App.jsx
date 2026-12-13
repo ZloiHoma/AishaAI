@@ -7,6 +7,8 @@ import Client from "./pages/Client";
 import Manager from "./pages/Manager";
 import Features from "./pages/Features"; 
 import Contacts from "./pages/Contacts"; 
+import { RenderProfiler, PerfBadge } from "./perf/RenderProfiler";
+
 
 function RequireRole({ role, children }) {
   const current = localStorage.getItem("role");
@@ -17,7 +19,7 @@ function RequireRole({ role, children }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         {/* Публичные страницы */}
         <Route path="/" element={<Landing />} />
@@ -29,9 +31,11 @@ export default function App() {
         <Route
           path="/foreman"
           element={
-            <RequireRole role="foreman">
-              <Foreman />
-            </RequireRole>
+            <RenderProfiler id="Foreman">
+              <RequireRole role="foreman">
+                <Foreman />
+              </RequireRole>
+            </RenderProfiler>
           }
         />
         <Route
@@ -45,14 +49,19 @@ export default function App() {
         <Route
           path="/manager"
           element={
-            <RequireRole role="manager">
-              <Manager />
-            </RequireRole>
+            <RenderProfiler id="Manager">
+              <RequireRole role="manager">
+                <Manager />
+              </RequireRole>
+            </RenderProfiler>
           }
         />
 
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
+
+      {/* Бейдж вынесен за пределы Routes и RenderProfiler, чтобы не вызывать цикл перерисовок */}
+      <PerfBadge />
     </BrowserRouter>
   );
 }
