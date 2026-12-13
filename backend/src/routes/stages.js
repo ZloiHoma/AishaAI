@@ -42,8 +42,8 @@ router.post(
     const audioFile = req.files?.audio?.[0];
     const photoFile = req.files?.photo?.[0];
 
-    let parsed = {};
-    let transcript = "";
+    let parsed;
+    let transcript;
 
     if (req.body.text) {
       transcript = req.body.text;

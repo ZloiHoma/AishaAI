@@ -221,9 +221,9 @@ async function handleIncoming(msg) {
     }
   }
 
-  const isPhone = /^\+?\d{10,15}$/.test(text.replace(/[\s\-\(\)]/g, ''));
+  const isPhone = /^\+?\d{10,15}$/.test(text.replace(/[\s\-()]/g, ''));
   if (isPhone) {
-    let phone = text.replace(/[\s\-\(\)]/g, '');
+    let phone = text.replace(/[\s\-()]/g, '');
     if (!phone.startsWith("+")) phone = "+" + phone;
 
     const { rowCount } = await pool.query(`UPDATE users SET vk_id = $1 WHERE phone = $2`, [fromId, phone]);
