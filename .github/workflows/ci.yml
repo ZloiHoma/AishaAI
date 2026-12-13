@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -48,6 +57,9 @@ jobs:
     needs: build-and-test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
     - name: Checkout code
@@ -59,22 +71,24 @@ jobs:
         node-version: '20'
         cache: 'npm'
 
-    - name: Install & Build Frontend
+    - name: Install & Build Frontend for GitHub Pages
       working-directory: ./frontend
+      env:
+        VITE_BASE_PATH: /${{ github.event.repository.name }}/
+        VITE_API_URL: ${{ vars.VITE_API_URL }}
       run: |
         npm ci || npm install
         npm run build
+        cp dist/index.html dist/404.html
 
-    - name: Deploy Frontend to Vercel
-      if: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
-      uses: amondnet/vercel-action@v25
+    - name: Configure Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload Pages Artifact
+      uses: actions/upload-pages-artifact@v3
       with:
-        vercel-token: ${{ secrets.VERCEL_TOKEN }}
-        vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-        vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-        working-directory: ./frontend
-        vercel-args: '--prod'
+        path: './frontend/dist'
 
-    - name: Trigger Backend Deploy on Render
-      if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
-      run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
