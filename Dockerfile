@@ -11,4 +11,4 @@ RUN mkdir -p /app/uploads
 
 EXPOSE 4000
 
-CMD ["npm", "start"]
+CMD ["node", "src/index.js"]
