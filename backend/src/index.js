@@ -27,19 +27,31 @@ app.use("/api/stages", stageRoutes);
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
+// диагностика: есть ли связь с БД
+app.get("/api/health/db", async (_req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ db: "ok" });
+  } catch (e) {
+    res.status(500).json({ db: "error", error: e.message });
+  }
+});
+
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 
 const PORT = process.env.PORT || 4000;
 
-async function bootstrap() {
-  fs.mkdirSync(path.resolve("uploads"), { recursive: true });
-
+async function initDb() {
   if (process.env.RUN_SCHEMA === "true") {
     const schemaPath = path.resolve("src/schema.sql");
     if (fs.existsSync(schemaPath)) {
-      const sql = fs.readFileSync(schemaPath, "utf8");
-      await pool.query(sql);
-      console.log("schema applied");
+      try {
+        const sql = fs.readFileSync(schemaPath, "utf8");
+        await pool.query(sql);
+        console.log("schema applied");
+      } catch (e) {
+        console.error("schema error:", e.message);
+      }
     }
   }
 
@@ -91,16 +103,31 @@ async function bootstrap() {
   } catch (e) {
     console.warn("seed warn:", e.message);
   }
+}
+
+async function bootstrap() {
+  fs.mkdirSync(path.resolve("uploads"), { recursive: true });
 
   if (!process.env.VERCEL) {
-    app.listen(PORT, () => console.log(`Backend on :${PORT}`));
-    await startVKBot();
+    // Сначала открываем порт, чтобы хостинг видел, что приложение живо
+    app.listen(PORT, "0.0.0.0", () => console.log(`Backend on :${PORT}`));
+  }
+
+  console.log("DB init...");
+  await initDb();
+  console.log("DB init done");
+
+  if (!process.env.VERCEL) {
+    try {
+      await startVKBot();
+    } catch (e) {
+      console.error("VK bot error:", e.message);
+    }
   }
 }
 
 bootstrap().catch((e) => {
   console.error("Bootstrap error:", e);
-  if (!process.env.VERCEL) process.exit(1);
 });
 
 export default app;
