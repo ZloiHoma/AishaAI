@@ -9,16 +9,19 @@ import { notifyStageUpdateVK } from "../services/vk.js";
 
 const router = express.Router();
 
+const UPLOADS_DIR = process.env.VERCEL ? "/tmp/uploads" : path.resolve("uploads");
+
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, "uploads/"),
+  destination: (_req, _file, cb) => {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    cb(null, UPLOADS_DIR);
+  },
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname) || ".bin";
     cb(null, `${Date.now()}_${crypto.randomUUID()}${ext}`);
   },
 });
 const upload = multer({ storage, limits: { fileSize: 15 * 1024 * 1024 } });
-
-const UPLOADS_DIR = path.resolve("uploads");
 
 function safeUnlink(url) {
   if (!url) return;
