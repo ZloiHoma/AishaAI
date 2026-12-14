@@ -45,6 +45,7 @@ async function bootstrap() {
 
   try {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS vk_id BIGINT`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS access_code VARCHAR(20)`);
     await pool.query(`ALTER TABLE voice_commands ADD COLUMN IF NOT EXISTS comment TEXT`);
   } catch (e) {
     console.warn("schema patch warn:", e.message);

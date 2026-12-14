@@ -25,11 +25,24 @@ router.post("/login", async (req, res) => {
     }
 
     if (!user && code) {
+      const normCode = String(code).trim().toUpperCase();
+      // 1) персональный код клиента (генерируется через /generate-code)
       const { rows } = await pool.query(
-        `SELECT id, phone, name, role FROM users WHERE access_code = $1`,
-        [code]
+        `SELECT id, phone, name, role FROM users WHERE UPPER(access_code) = $1`,
+        [normCode]
       );
       if (rows.length) user = rows[0];
+
+      // 2) код доступа проекта -> клиент этого проекта
+      if (!user) {
+        const { rows: pRows } = await pool.query(
+          `SELECT u.id, u.phone, u.name, u.role
+             FROM projects p JOIN users u ON u.id = p.client_id
+            WHERE UPPER(p.access_code) = $1`,
+          [normCode]
+        );
+        if (pRows.length) user = pRows[0];
+      }
     }
 
     if (!user) {

@@ -36,20 +36,25 @@ export default function Login() {
   };
 
   const loginClient = async () => {
-    setError("");
-    if (!code) return setError("Введите код доступа");
+  setError("");
+  if (!code) return setError("Введите код доступа");
 
-    try {
-      const { data } = await api.post("/auth/login-code", { code });
-      
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("role", data.user.role);
-      
-      nav("/client");
-    } catch (e) {
-      setError(e.response?.data?.error || "Неверный код доступа");
-    }
-  };
+  try {
+    // 1. Меняем адрес с /auth/login-code на /auth/login
+    // 2. Добавляем .trim().toUpperCase() для надежности
+    const { data } = await api.post("/auth/login", { 
+      code: code.trim().toUpperCase() 
+    });
+
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("role", data.user.role);
+
+    nav("/client");
+  } catch (e) {
+    setError(e.response?.data?.error || "Неверный код доступа");
+  }
+};
+
 
   return (
     <div style={{ background: "#1a0507", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
